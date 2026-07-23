@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/*
+  Palette "froid technique" : bleu profond + accent givre.
+  Choisie pour un métier du froid/climatisation, volontairement plus
+  saturée et "instrumentée" qu'un bleu corporate générique.
+*/
+@theme {
+  --color-ice-950: #0a3d6b;
+  --color-ice-900: #0c4a80;
+  --color-ice-800: #0f5fa6;
+  --color-ice-600: #2878bd;
+  --color-ice-400: #5eaad6;
+  --color-ice-200: #b9dcee;
+  --color-ice-100: #dcedf6;
+
+  --color-frost-50: #f4f8fb;
+  --color-frost-100: #eaf3f8;
+
+  --color-line: #dce8f0;
+  --color-line-strong: #c3d7e3;
+
+  --color-ink-900: #14232e;
+  --color-ink-700: #2e4250;
+  --color-ink-500: #5b7285;
+  --color-ink-300: #9fb1bd;
+
+  --color-status-draft: #8a97a3;
+  --color-status-draft-bg: #eef1f3;
+  --color-status-sent: #b5731a;
+  --color-status-sent-bg: #fbf0dd;
+  --color-status-paid: #17835c;
+  --color-status-paid-bg: #e2f5ec;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-frost-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Chiffres et numéros de documents en monospace tabulaire : lisibilité
+   et précision, cohérent avec l'univers "mesure/chiffrage" du métier. */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Focus clavier visible partout (accessibilité) */
+:focus-visible {
+  outline: 2px solid var(--color-ice-600);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Scrollbar discrète (desktop) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
