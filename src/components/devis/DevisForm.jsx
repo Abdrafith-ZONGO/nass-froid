@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Download, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { Copy, Download, Plus, Trash2 } from "lucide-react";
 import { EtapeBlock } from "./EtapeBlock";
 import { Champ, InputDate, InputTexte, ZoneTexte } from "../ui/Champs";
 import { StatusSelect } from "../ui/Statut";
@@ -33,13 +33,6 @@ export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
     onChange({ etapes: devis.etapes.filter((e) => e.id !== etapeId) });
   };
 
-  const envoyerWhatsApp = () => {
-    const total = totalDevis(devis);
-    const nomClient = devis.client?.trim() ? ` ${devis.client}` : "";
-    const texte = `Bonjour${nomClient},\n\nVeuillez trouver ci-joint le Devis N° ${devis.numero} d'un montant total de ${formaterMontant(total)} ${ENTREPRISE.devise} de la société Nass Froid.\n\nNous restons à votre entière disposition pour toute question.\nCordialement,\nNass Froid`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank");
-  };
-
   return (
     <div className="flex flex-col gap-4 pb-10">
       {/* En-tête du document */}
@@ -49,9 +42,7 @@ export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
             <p className="tnum text-lg font-bold text-ice-900">{devis.numero}</p>
             <p className="text-xs text-ink-500">Devis</p>
           </div>
-          <div className="flex items-center gap-2">
-            <StatusSelect statut={devis.statut} onChange={(statut) => onChange({ statut })} />
-          </div>
+          <StatusSelect statut={devis.statut} onChange={(statut) => onChange({ statut })} />
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -103,9 +94,6 @@ export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
       <div className="flex flex-wrap gap-2">
         <Button variante="primaire" icone={Download} onClick={() => genererPDFDevis(devis)}>
           Exporter en PDF
-        </Button>
-        <Button variante="secondaire" icone={MessageCircle} onClick={envoyerWhatsApp}>
-          Message WhatsApp
         </Button>
         <Button variante="secondaire" icone={Copy} onClick={onDupliquer}>
           Dupliquer

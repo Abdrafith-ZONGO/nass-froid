@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Download, MessageCircle, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Copy, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { LigneFacture } from "./LigneFacture";
 import { Champ, InputDate, InputTexte, ZoneTexte } from "../ui/Champs";
 import { StatusSelect } from "../ui/Statut";
@@ -24,13 +24,6 @@ export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegen
 
   const supprimerLigne = (ligneId) => {
     onChange({ lignes: facture.lignes.filter((l) => l.id !== ligneId) });
-  };
-
-  const envoyerWhatsApp = () => {
-    const total = totalFacture(facture);
-    const nomClient = facture.client?.trim() ? ` ${facture.client}` : "";
-    const texte = `Bonjour${nomClient},\n\nVeuillez trouver ci-joint la Facture N° ${facture.numero} d'un montant total de ${formaterMontant(total)} ${ENTREPRISE.devise} de la société Nass Froid.\n\nMerci pour votre confiance !\nCordialement,\nNass Froid`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank");
   };
 
   return (
@@ -59,16 +52,31 @@ export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegen
         </div>
       </div>
 
-      {/* Tableau des lignes */}
+      {/* Lignes de facture */}
       <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <div className="overflow-x-auto">
+        {/* Mode Mobile : Liste de cartes ergonomiques */}
+        <div className="flex flex-col gap-3 sm:hidden mb-3">
+          {facture.lignes.map((ligne) => (
+            <LigneFacture
+              key={ligne.id}
+              ligne={ligne}
+              onChange={(patch) => modifierLigne(ligne.id, patch)}
+              onSupprimer={() => supprimerLigne(ligne.id)}
+              suppressionPossible={facture.lignes.length > 1}
+              mode="mobile"
+            />
+          ))}
+        </div>
+
+        {/* Mode Desktop : Tableau classique */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b border-line-strong text-left text-xs font-semibold uppercase tracking-wide text-ink-500">
                 <th className="py-2">Désignation</th>
-                <th className="w-20 py-2">Qté</th>
-                <th className="w-28 py-2">P.U.</th>
-                <th className="w-28 py-2">Total</th>
+                <th className="w-24 py-2 text-center">Qté</th>
+                <th className="w-32 py-2 text-right">P.U.</th>
+                <th className="w-32 py-2 text-right">Total</th>
                 <th className="w-9" />
               </tr>
             </thead>
@@ -80,12 +88,14 @@ export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegen
                   onChange={(patch) => modifierLigne(ligne.id, patch)}
                   onSupprimer={() => supprimerLigne(ligne.id)}
                   suppressionPossible={facture.lignes.length > 1}
+                  mode="desktop"
                 />
               ))}
             </tbody>
           </table>
         </div>
-        <Button variante="discret" taille="sm" icone={Plus} onClick={ajouterLigne} className="mt-3">
+
+        <Button variante="discret" taille="sm" icone={Plus} onClick={ajouterLigne} className="mt-3 w-full sm:w-auto justify-center sm:justify-start">
           Ajouter une ligne
         </Button>
       </div>
@@ -124,9 +134,6 @@ export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegen
       <div className="flex flex-wrap gap-2">
         <Button variante="primaire" icone={Download} onClick={() => genererPDFFacture(facture)}>
           Exporter en PDF
-        </Button>
-        <Button variante="secondaire" icone={MessageCircle} onClick={envoyerWhatsApp}>
-          Message WhatsApp
         </Button>
         <Button variante="secondaire" icone={Copy} onClick={onDupliquer}>
           Dupliquer

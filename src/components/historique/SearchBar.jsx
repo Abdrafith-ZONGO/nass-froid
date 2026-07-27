@@ -9,7 +9,7 @@ export function SearchBar({ valeur, onChange }) {
         value={valeur}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Rechercher un client ou un numéro..."
-        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-3 text-sm text-ink-900 placeholder:text-ink-300 focus:border-ice-600"
+        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-3 text-base sm:text-sm text-ink-900 placeholder:text-ink-300 focus:border-ice-600 focus:ring-2 focus:ring-ice-100 focus:outline-none"
       />
     </div>
   );

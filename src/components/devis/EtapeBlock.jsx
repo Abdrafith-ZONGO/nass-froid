@@ -41,15 +41,31 @@ export function EtapeBlock({ etape, onChange, onSupprimer, suppressionEtapePossi
         </button>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mode Mobile : Cartes ergonomiques */}
+      <div className="flex flex-col gap-3 sm:hidden mb-3">
+        {etape.lignes.map((ligne, index) => (
+          <LigneDevis
+            key={ligne.id}
+            index={index}
+            ligne={ligne}
+            onChange={(patch) => modifierLigne(ligne.id, patch)}
+            onSupprimer={() => supprimerLigne(ligne.id)}
+            suppressionPossible={etape.lignes.length > 1}
+            mode="mobile"
+          />
+        ))}
+      </div>
+
+      {/* Mode Desktop : Tableau classique */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-line-strong text-left text-xs font-semibold uppercase tracking-wide text-ink-500">
               <th className="w-10 py-2 text-center">N°</th>
               <th className="py-2">Description</th>
-              <th className="w-28 py-2">Prix</th>
-              <th className="w-28 py-2">Avance</th>
-              <th className="w-28 py-2">Solde</th>
+              <th className="w-32 py-2 text-right">Prix</th>
+              <th className="w-32 py-2 text-right">Avance</th>
+              <th className="w-32 py-2 text-right">Solde</th>
               <th className="w-9" />
             </tr>
           </thead>
@@ -62,19 +78,20 @@ export function EtapeBlock({ etape, onChange, onSupprimer, suppressionEtapePossi
                 onChange={(patch) => modifierLigne(ligne.id, patch)}
                 onSupprimer={() => supprimerLigne(ligne.id)}
                 suppressionPossible={etape.lignes.length > 1}
+                mode="desktop"
               />
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
-        <Button variante="discret" taille="sm" icone={Plus} onClick={ajouterLigne}>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <Button variante="discret" taille="sm" icone={Plus} onClick={ajouterLigne} className="w-full sm:w-auto justify-center sm:justify-start">
           Ajouter une ligne
         </Button>
-        <p className="text-sm text-ink-500">
+        <p className="text-sm text-ink-500 ml-auto">
           Sous-total :{" "}
-          <span className="tnum font-semibold text-ink-900">
+          <span className="tnum font-bold text-ink-900">
             {formaterMontant(sousTotalEtape(etape))} {ENTREPRISE.devise}
           </span>
         </p>
