@@ -1,3 +1,4 @@
+import { memo, useCallback } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { LigneDevis } from "./LigneDevis";
 import { InputTexte } from "../ui/Champs";
@@ -5,20 +6,22 @@ import { Button } from "../ui/Button";
 import { sousTotalEtape, formaterMontant } from "../../utils/calculations";
 import { ENTREPRISE } from "../../data/entreprise";
 
-export function EtapeBlock({ etape, onChange, onSupprimer, suppressionEtapePossible }) {
-  const ajouterLigne = () => {
+export const EtapeBlock = memo(function EtapeBlock({
+  etape, onChange, onSupprimer, suppressionEtapePossible
+}) {
+  const ajouterLigne = useCallback(() => {
     onChange({
       lignes: [...etape.lignes, { id: crypto.randomUUID(), description: "", prix: 0, avance: 0, solde: 0 }],
     });
-  };
+  }, [etape.lignes, onChange]);
 
-  const supprimerLigne = (ligneId) => {
+  const supprimerLigne = useCallback((ligneId) => {
     onChange({ lignes: etape.lignes.filter((l) => l.id !== ligneId) });
-  };
+  }, [etape.lignes, onChange]);
 
-  const modifierLigne = (ligneId, patch) => {
+  const modifierLigne = useCallback((ligneId, patch) => {
     onChange({ lignes: etape.lignes.map((l) => (l.id === ligneId ? { ...l, ...patch } : l)) });
-  };
+  }, [etape.lignes, onChange]);
 
   return (
     <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
@@ -86,7 +89,13 @@ export function EtapeBlock({ etape, onChange, onSupprimer, suppressionEtapePossi
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <Button variante="discret" taille="sm" icone={Plus} onClick={ajouterLigne} className="w-full sm:w-auto justify-center sm:justify-start">
+        <Button
+          variante="discret"
+          taille="sm"
+          icone={Plus}
+          onClick={ajouterLigne}
+          className="w-full sm:w-auto justify-center sm:justify-start"
+        >
           Ajouter une ligne
         </Button>
         <p className="text-sm text-ink-500 ml-auto">
@@ -98,4 +107,4 @@ export function EtapeBlock({ etape, onChange, onSupprimer, suppressionEtapePossi
       </div>
     </div>
   );
-}
+});

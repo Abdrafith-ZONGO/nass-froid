@@ -1,8 +1,11 @@
+import { memo } from "react";
 import { Trash2 } from "lucide-react";
 import { InputNombre, InputTexte } from "../ui/Champs";
 import { totalLigneFacture, formaterMontant } from "../../utils/calculations";
 
-export function LigneFacture({ ligne, onChange, onSupprimer, suppressionPossible, mode = "desktop" }) {
+export const LigneFacture = memo(function LigneFacture({
+  ligne, onChange, onSupprimer, suppressionPossible, mode = "desktop"
+}) {
   const total = totalLigneFacture(ligne);
 
   if (mode === "mobile") {
@@ -49,7 +52,7 @@ export function LigneFacture({ ligne, onChange, onSupprimer, suppressionPossible
             <InputNombre
               value={ligne.pu}
               onChange={(e) => onChange({ pu: e.target.valueAsNumber || 0 })}
-              className="bg-white text-left font-semibold text-base"
+              className="bg-white text-right font-semibold text-base"
             />
           </div>
           <div>
@@ -105,4 +108,4 @@ export function LigneFacture({ ligne, onChange, onSupprimer, suppressionPossible
       </td>
     </tr>
   );
-}
+});

@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Hook générique : synchronise un état React avec localStorage.
  * Auto-sauvegarde à chaque changement, aucune action de l'utilisateur requise.
- * @param {string} cle
- * @param {*} valeurParDefaut
+ * Notifie via onErreurStockage si le localStorage est plein.
  */
 export function useLocalStorage(cle, valeurParDefaut) {
   const [valeur, setValeur] = useState(() => {
@@ -26,8 +25,12 @@ export function useLocalStorage(cle, valeurParDefaut) {
     }
     try {
       window.localStorage.setItem(cle, JSON.stringify(valeur));
+      // Déclenche un événement custom pour le toast "Sauvegardé"
+      window.dispatchEvent(new CustomEvent("nf:sauvegarde"));
     } catch (erreur) {
       console.error("Échec de la sauvegarde locale :", erreur);
+      // Déclenche un événement custom pour notifier l'UI d'une erreur de stockage
+      window.dispatchEvent(new CustomEvent("nf:erreur-stockage", { detail: erreur }));
     }
   }, [cle, valeur]);
 

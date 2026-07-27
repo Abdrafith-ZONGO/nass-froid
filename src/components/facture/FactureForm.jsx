@@ -1,30 +1,43 @@
-import { useState } from "react";
-import { Copy, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { memo, useCallback, useState } from "react";
+import { Copy, Download, Loader2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { LigneFacture } from "./LigneFacture";
 import { Champ, InputDate, InputTexte, ZoneTexte } from "../ui/Champs";
 import { StatusSelect } from "../ui/Statut";
 import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { totalFacture, formaterMontant } from "../../utils/calculations";
-import { genererPDFFacture } from "../../utils/pdfGenerator";
 import { ENTREPRISE } from "../../data/entreprise";
 
-export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegenererMontantLettres, onDupliquer, onSupprimer }) {
+export const FactureForm = memo(function FactureForm({
+  facture, onChange, onChangeMontantLettres, onRegenererMontantLettres, onDupliquer, onSupprimer
+}) {
   const [confirmationSuppression, setConfirmationSuppression] = useState(false);
+  const [pdfEnCours, setPdfEnCours] = useState(false);
 
-  const modifierLigne = (ligneId, patch) => {
+  const modifierLigne = useCallback((ligneId, patch) => {
     onChange({ lignes: facture.lignes.map((l) => (l.id === ligneId ? { ...l, ...patch } : l)) });
-  };
+  }, [facture.lignes, onChange]);
 
-  const ajouterLigne = () => {
+  const ajouterLigne = useCallback(() => {
     onChange({
       lignes: [...facture.lignes, { id: crypto.randomUUID(), designation: "", qte: 1, pu: 0 }],
     });
-  };
+  }, [facture.lignes, onChange]);
 
-  const supprimerLigne = (ligneId) => {
+  const supprimerLigne = useCallback((ligneId) => {
     onChange({ lignes: facture.lignes.filter((l) => l.id !== ligneId) });
-  };
+  }, [facture.lignes, onChange]);
+
+  const exporterPDF = useCallback(async () => {
+    if (pdfEnCours) return;
+    setPdfEnCours(true);
+    try {
+      const { genererPDFFacture } = await import("../../utils/pdfGenerator");
+      genererPDFFacture(facture);
+    } finally {
+      setPdfEnCours(false);
+    }
+  }, [facture, pdfEnCours]);
 
   return (
     <div className="flex flex-col gap-4 pb-10">
@@ -132,8 +145,14 @@ export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegen
 
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
-        <Button variante="primaire" icone={Download} onClick={() => genererPDFFacture(facture)}>
-          Exporter en PDF
+        <Button
+          variante="primaire"
+          icone={pdfEnCours ? Loader2 : Download}
+          onClick={exporterPDF}
+          disabled={pdfEnCours}
+          className={pdfEnCours ? "opacity-70" : ""}
+        >
+          {pdfEnCours ? "Génération..." : "Exporter en PDF"}
         </Button>
         <Button variante="secondaire" icone={Copy} onClick={onDupliquer}>
           Dupliquer
@@ -155,4 +174,4 @@ export function FactureForm({ facture, onChange, onChangeMontantLettres, onRegen
       />
     </div>
   );
-}
+});

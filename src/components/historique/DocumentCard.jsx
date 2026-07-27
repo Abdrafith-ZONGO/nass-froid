@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { memo } from "react";
 import { Copy, FileText, Pencil, Receipt, Trash2 } from "lucide-react";
 import { StatusBadge } from "../ui/Statut";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { montantDocument, formaterMontant } from "../../utils/calculations";
 import { ENTREPRISE } from "../../data/entreprise";
+import { useState } from "react";
 
 function formaterDateCourte(dateISO) {
   if (!dateISO) return "";
   return new Date(dateISO).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-export function DocumentCard({ document, onOuvrir, onDupliquer, onSupprimer }) {
+export const DocumentCard = memo(function DocumentCard({
+  document, onOuvrir, onDupliquer, onSupprimer
+}) {
   const [confirmationSuppression, setConfirmationSuppression] = useState(false);
   const estDevis = document.type === "devis";
   const Icone = estDevis ? FileText : Receipt;
@@ -86,5 +89,4 @@ export function DocumentCard({ document, onOuvrir, onDupliquer, onSupprimer }) {
       />
     </div>
   );
-}
-
+});

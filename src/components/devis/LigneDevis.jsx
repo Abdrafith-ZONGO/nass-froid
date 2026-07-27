@@ -1,7 +1,10 @@
+import { memo } from "react";
 import { Trash2 } from "lucide-react";
 import { InputNombre, InputTexte } from "../ui/Champs";
 
-export function LigneDevis({ index, ligne, onChange, onSupprimer, suppressionPossible, mode = "desktop" }) {
+export const LigneDevis = memo(function LigneDevis({
+  index, ligne, onChange, onSupprimer, suppressionPossible, mode = "desktop"
+}) {
   if (mode === "mobile") {
     return (
       <div className="rounded-xl border border-line bg-frost-50 p-3.5 flex flex-col gap-3">
@@ -114,4 +117,4 @@ export function LigneDevis({ index, ligne, onChange, onSupprimer, suppressionPos
       </td>
     </tr>
   );
-}
+});

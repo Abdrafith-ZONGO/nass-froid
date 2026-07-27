@@ -27,7 +27,13 @@ export function Button({
       className={`inline-flex items-center justify-center rounded-xl font-medium transition-colors duration-150 disabled:opacity-40 disabled:pointer-events-none ${VARIANTES[variante]} ${TAILLES[taille]} ${className}`}
       {...props}
     >
-      {Icone && <Icone size={taille === "lg" ? 20 : 16} strokeWidth={2.25} />}
+      {Icone && (
+        <Icone
+          size={taille === "lg" ? 20 : 16}
+          strokeWidth={2.25}
+          className={Icone.displayName === "Loader2" ? "animate-spin" : ""}
+        />
+      )}
       {children}
     </button>
   );

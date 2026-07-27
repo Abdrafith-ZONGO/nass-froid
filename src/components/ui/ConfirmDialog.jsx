@@ -1,17 +1,28 @@
+import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
 
-export function ConfirmDialog({ ouvert, titre, message, onConfirmer, onAnnuler, texteConfirmer = "Supprimer" }) {
+export function ConfirmDialog({
+  ouvert, titre, message, onConfirmer, onAnnuler, texteConfirmer = "Supprimer"
+}) {
+  // Fermer avec la touche Escape
+  useEffect(() => {
+    if (!ouvert) return;
+    const gererEscape = (e) => { if (e.key === "Escape") onAnnuler(); };
+    document.addEventListener("keydown", gererEscape);
+    return () => document.removeEventListener("keydown", gererEscape);
+  }, [ouvert, onAnnuler]);
+
   if (!ouvert) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 backdrop-blur-sm p-4 animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 backdrop-blur-sm p-4"
       onClick={onAnnuler}
       role="presentation"
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-line flex flex-col gap-4"
+        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-line flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
@@ -41,4 +52,3 @@ export function ConfirmDialog({ ouvert, titre, message, onConfirmer, onAnnuler, 
     </div>
   );
 }
-

@@ -1,22 +1,22 @@
-import { useState } from "react";
-import { Copy, Download, Plus, Trash2 } from "lucide-react";
+import { memo, useCallback, useState } from "react";
+import { Copy, Download, Loader2, Plus, Trash2 } from "lucide-react";
 import { EtapeBlock } from "./EtapeBlock";
 import { Champ, InputDate, InputTexte, ZoneTexte } from "../ui/Champs";
 import { StatusSelect } from "../ui/Statut";
 import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { totalDevis, formaterMontant } from "../../utils/calculations";
-import { genererPDFDevis } from "../../utils/pdfGenerator";
 import { ENTREPRISE } from "../../data/entreprise";
 
-export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
+export const DevisForm = memo(function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
   const [confirmationSuppression, setConfirmationSuppression] = useState(false);
+  const [pdfEnCours, setPdfEnCours] = useState(false);
 
-  const modifierEtape = (etapeId, patch) => {
+  const modifierEtape = useCallback((etapeId, patch) => {
     onChange({ etapes: devis.etapes.map((e) => (e.id === etapeId ? { ...e, ...patch } : e)) });
-  };
+  }, [devis.etapes, onChange]);
 
-  const ajouterEtape = () => {
+  const ajouterEtape = useCallback(() => {
     onChange({
       etapes: [
         ...devis.etapes,
@@ -27,11 +27,22 @@ export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
         },
       ],
     });
-  };
+  }, [devis.etapes, onChange]);
 
-  const supprimerEtape = (etapeId) => {
+  const supprimerEtape = useCallback((etapeId) => {
     onChange({ etapes: devis.etapes.filter((e) => e.id !== etapeId) });
-  };
+  }, [devis.etapes, onChange]);
+
+  const exporterPDF = useCallback(async () => {
+    if (pdfEnCours) return;
+    setPdfEnCours(true);
+    try {
+      const { genererPDFDevis } = await import("../../utils/pdfGenerator");
+      genererPDFDevis(devis);
+    } finally {
+      setPdfEnCours(false);
+    }
+  }, [devis, pdfEnCours]);
 
   return (
     <div className="flex flex-col gap-4 pb-10">
@@ -92,8 +103,14 @@ export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
 
       {/* Actions */}
       <div className="flex flex-wrap gap-2">
-        <Button variante="primaire" icone={Download} onClick={() => genererPDFDevis(devis)}>
-          Exporter en PDF
+        <Button
+          variante="primaire"
+          icone={pdfEnCours ? Loader2 : Download}
+          onClick={exporterPDF}
+          disabled={pdfEnCours}
+          className={pdfEnCours ? "opacity-70" : ""}
+        >
+          {pdfEnCours ? "Génération..." : "Exporter en PDF"}
         </Button>
         <Button variante="secondaire" icone={Copy} onClick={onDupliquer}>
           Dupliquer
@@ -115,4 +132,4 @@ export function DevisForm({ devis, onChange, onDupliquer, onSupprimer }) {
       />
     </div>
   );
-}
+});
