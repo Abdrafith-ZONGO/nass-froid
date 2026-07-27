@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 import { Download, FilePlus2, FileText, FolderOpen, Receipt, Upload, Wallet } from "lucide-react";
 import { SearchBar } from "./SearchBar";
 import { DocumentCard } from "./DocumentCard";
@@ -25,18 +25,17 @@ export function HistoriqueList({
   const [confirmationImport, setConfirmationImport] = useState(null);
   const inputFichierRef = useRef(null);
 
+  // useDeferredValue : la recherche/filtre ne bloque jamais le thread principal.
+  // L'UI reste réactive même si le filtrage prend quelques ms sur un grand historique.
+  const rechercheDeferred = useDeferredValue(recherche);
+  const filtreTypeDeferred = useDeferredValue(filtreType);
+
   // Calcul des métriques KPI pour le tableau de bord
   const stats = useMemo(() => {
     let devisTotal = 0;
-    (donnees?.devis || []).forEach((d) => {
-      devisTotal += totalDevis(d);
-    });
-
+    (donnees?.devis || []).forEach((d) => { devisTotal += totalDevis(d); });
     let facturesTotal = 0;
-    (donnees?.factures || []).forEach((f) => {
-      facturesTotal += totalFacture(f);
-    });
-
+    (donnees?.factures || []).forEach((f) => { facturesTotal += totalFacture(f); });
     return {
       devisCount: donnees?.devis?.length || 0,
       devisTotal,
@@ -48,27 +47,29 @@ export function HistoriqueList({
 
   const cartesFiltrees = useMemo(() => {
     let resultat = cartes;
-    if (filtreType !== "tous") {
-      resultat = resultat.filter((c) => c.type === filtreType);
+    if (filtreTypeDeferred !== "tous") {
+      resultat = resultat.filter((c) => c.type === filtreTypeDeferred);
     }
-    const terme = recherche.trim().toLowerCase();
+    const terme = rechercheDeferred.trim().toLowerCase();
     if (terme) {
       resultat = resultat.filter(
         (c) => c.client?.toLowerCase().includes(terme) || c.numero?.toLowerCase().includes(terme)
       );
     }
     return resultat;
-  }, [cartes, recherche, filtreType]);
+  }, [cartes, rechercheDeferred, filtreTypeDeferred]);
 
-  const gererSelectionFichier = (e) => {
+  // Indicateur de recherche en attente (quand deferred != immédiat)
+  const enAttenteRecherche = recherche !== rechercheDeferred;
+
+  const gererSelectionFichier = useCallback((e) => {
     const fichier = e.target.files?.[0];
     e.target.value = "";
     if (!fichier) return;
-
     importerJSON(fichier)
       .then((nouvellesDonnees) => setConfirmationImport(nouvellesDonnees))
       .catch((erreur) => setErreurImport(erreur.message));
-  };
+  }, []);
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -129,37 +130,29 @@ export function HistoriqueList({
 
       {/* Barre de Recherche et Filtres par type */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="flex-1">
+        <div className="flex-1 relative">
           <SearchBar valeur={recherche} onChange={setRecherche} />
+          {enAttenteRecherche && (
+            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 border-ice-600 border-t-transparent animate-spin" />
+          )}
         </div>
         <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-line shrink-0">
-          <button
-            type="button"
-            onClick={() => setFiltreType("tous")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              filtreType === "tous" ? "bg-ice-800 text-white" : "text-ink-500 hover:text-ink-900"
-            }`}
-          >
-            Tous ({cartes.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFiltreType("devis")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              filtreType === "devis" ? "bg-ice-800 text-white" : "text-ink-500 hover:text-ink-900"
-            }`}
-          >
-            Devis ({stats.devisCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFiltreType("facture")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              filtreType === "facture" ? "bg-ice-800 text-white" : "text-ink-500 hover:text-ink-900"
-            }`}
-          >
-            Factures ({stats.facturesCount})
-          </button>
+          {[
+            { id: "tous", label: `Tous (${cartes.length})` },
+            { id: "devis", label: `Devis (${stats.devisCount})` },
+            { id: "facture", label: `Factures (${stats.facturesCount})` },
+          ].map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFiltreType(id)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+                filtreType === id ? "bg-ice-800 text-white" : "text-ink-500 hover:text-ink-900"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -175,7 +168,11 @@ export function HistoriqueList({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 transition-opacity duration-150 ${
+            enAttenteRecherche ? "opacity-60" : "opacity-100"
+          }`}
+        >
           {cartesFiltrees.map((doc) => (
             <DocumentCard
               key={doc.id}
@@ -220,4 +217,3 @@ export function HistoriqueList({
     </div>
   );
 }
-

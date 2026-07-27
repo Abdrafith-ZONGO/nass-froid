@@ -39,6 +39,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
+  /* Défilement fluide sur toute l'app */
+  scroll-behavior: smooth;
 }
 
 body {
@@ -47,6 +49,15 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  /* Optimise le rendu du texte sur mobile */
+  text-rendering: optimizeLegibility;
+  /* Empêche le double-tap zoom sur les boutons iOS */
+  touch-action: manipulation;
+}
+
+/* Cartes : indique au GPU de les préparer pour les transitions hover */
+.group[class*="hover:-translate"] {
+  will-change: transform;
 }
 
 /* Empêcher le zoom automatique d'iOS/Android lors du focus des inputs */

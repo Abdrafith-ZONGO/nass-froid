@@ -33,7 +33,10 @@ export function Navigation({ vueActive, onChangerVue }) {
       </nav>
 
       {/* Mobile : barre de navigation basse, façon application native */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur sm:hidden pb-[env(safe-area-inset-bottom)]">
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur sm:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
         <div className="mx-auto flex max-w-4xl">
           {ONGLETS.map(({ id, label, icone: Icone }) => {
             const actif = vueActive === id;
@@ -41,11 +44,16 @@ export function Navigation({ vueActive, onChangerVue }) {
               <button
                 key={id}
                 onClick={() => onChangerVue(id)}
-                className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors ${
+                className={`flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-semibold transition-colors active:scale-95 ${
                   actif ? "text-ice-800" : "text-ink-300"
                 }`}
               >
-                <Icone size={22} strokeWidth={actif ? 2.4 : 2} />
+                <span className={`relative flex items-center justify-center h-8 w-8 rounded-xl transition-colors ${actif ? "bg-ice-100" : ""}`}>
+                  <Icone size={21} strokeWidth={actif ? 2.5 : 1.8} />
+                  {actif && (
+                    <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-ice-800" />
+                  )}
+                </span>
                 {label}
               </button>
             );
